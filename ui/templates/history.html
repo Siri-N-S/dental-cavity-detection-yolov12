@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Patient History | Dental AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body class="dashboard-body">
+    <!-- Mobile Topbar -->
+    <header class="topbar d-lg-none">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          class="btn icon-btn"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileNav"
+          aria-controls="mobileNav"
+          aria-label="Open navigation"
+        >
+          ☰
+        </button>
+        <div>
+          <div class="brand-title mb-0">Dental AI</div>
+          <small class="brand-subtitle">Cavity Detection</small>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div
+      class="offcanvas offcanvas-start"
+      tabindex="-1"
+      id="mobileNav"
+      aria-labelledby="mobileNavLabel"
+    >
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="mobileNavLabel">Dental AI</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="offcanvas"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="sidebar-nav">
+          <a
+            class="nav-link"
+            href="{{ url_for('dashboard') }}"
+            data-bs-dismiss="offcanvas"
+            >Dashboard</a
+          >
+          <a
+            class="nav-link active"
+            href="{{ url_for('history') }}"
+            data-bs-dismiss="offcanvas"
+            >Patient History</a
+          >
+          <a
+            class="nav-link"
+            href="{{ url_for('profile') }}"
+            data-bs-dismiss="offcanvas"
+            >Profile</a
+          >
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <aside class="sidebar d-none d-lg-flex">
+        <div class="brand">
+          <div class="logo-circle">
+            <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+              <path
+                d="M20 8c-6 0-10 6-9 12l5 26c1 6 8 9 11 3l3-8c1-2 4-2 5 0l3 8c3 6 10 3 11-3l5-26c1-6-3-12-9-12-7 0-9 8-9 8s-2-8-9-8z"
+                fill="#0e7490"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Dental AI</div>
+            <div class="brand-subtitle">Cavity Detection</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a class="nav-link active" href="{{ url_for('history') }}"
+            >Patient History</a
+          >
+          <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+      </aside>
+
+      <main class="content-area">
+        <div
+          class="page-header d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <p class="eyebrow">Records</p>
+            <h1 class="page-title">Patient History</h1>
+            <p class="page-subtitle">
+              View and manage recent scans and AI diagnoses.
+            </p>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-body">
+            <div
+              class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3"
+            >
+              <div>
+                <h6 class="card-title mb-1">Scan Records</h6>
+                <p class="text-muted mb-0">
+                  Latest scans saved after each prediction.
+                </p>
+              </div>
+              <div class="search-box">
+                <input
+                  id="history-search"
+                  type="search"
+                  class="form-control"
+                  placeholder="Search by patient name"
+                  oninput="filterHistory()"
+                />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table align-middle mb-0" id="history-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Patient</th>
+                    <th scope="col">Thumbnail</th>
+                    <th scope="col">Diagnosis</th>
+                    <th scope="col">Confidence</th>
+                    <th scope="col" class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if scans %} {% for scan in scans %}
+                  <tr>
+                    <td>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                      {{ current_user.first_name ~ ' ' ~ current_user.last_name
+                      if (not scan.patient_name or scan.patient_name|lower ==
+                      'unknown patient') else scan.patient_name }}
+                    </td>
+                    <td>
+                      <img
+                        src="{{ url_for('static', filename=scan.image_path) }}"
+                        alt="thumb"
+                        class="thumb-img"
+                      />
+                    </td>
+                    <td>
+                      {% if scan.prediction_result.lower() == 'cavity' %}
+                      <span class="badge badge-cavity">Cavity</span>
+                      {% elif scan.prediction_result.lower() == 'normal' %}
+                      <span class="badge badge-normal">Normal</span>
+                      {% else %}
+                      <span class="badge bg-secondary"
+                        >{{ scan.prediction_result }}</span
+                      >
+                      {% endif %}
+                    </td>
+                    <td>{{ '%.2f'|format(scan.confidence_score * 100) }}%</td>
+                    <td class="text-end">
+                      <a
+                        class="btn btn-sm btn-outline-primary"
+                        href="{{ url_for('static', filename=scan.image_path) }}"
+                        target="_blank"
+                        >View</a
+                      >
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        type="button"
+                        data-scan-id="{{ scan.id }}"
+                        onclick="deleteScan(this)"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                  {% endfor %} {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                      No scans yet. Run a prediction to populate history.
+                    </td>
+                  </tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function filterHistory() {
+        const term = document
+          .getElementById("history-search")
+          .value.toLowerCase();
+        const rows = document.querySelectorAll("#history-table tbody tr");
+        rows.forEach((row) => {
+          const nameCell = row.children[1];
+          if (!nameCell) return;
+          const name = nameCell.textContent.toLowerCase();
+          row.style.display = name.includes(term) ? "" : "none";
+        });
+      }
+
+      function deleteScan(btn) {
+        const id = btn.getAttribute("data-scan-id");
+        if (!id) return;
+        if (!confirm("Delete this record?")) return;
+
+        fetch(`/api/history/${id}`, { method: "DELETE" })
+          .then((res) =>
+            res.json().then((body) => ({ status: res.status, body }))
+          )
+          .then(({ status, body }) => {
+            if (status !== 200) {
+              alert(body.error || "Unable to delete record");
+              return;
+            }
+            const row = btn.closest("tr");
+            if (row) row.remove();
+          })
+          .catch(() => alert("Network error while deleting record"));
+      }
+    </script>
+  </body>
+</html>

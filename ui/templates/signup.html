@@ -1,0 +1,105 @@
+{% extends 'auth_layout.html' %} {% block title %}Sign Up | Dental AI{% endblock
+%} {% block form_title %}Create your account{% endblock %} {% block
+form_subtitle %}Join the secure dental AI workspace{% endblock %} {% block
+form_content %}
+<form method="POST" action="{{ url_for('signup') }}" class="row g-3">
+  <div class="col-md-6">
+    <label for="first_name" class="form-label">First Name</label>
+    <input
+      id="first_name"
+      name="first_name"
+      type="text"
+      class="form-control"
+      required
+    />
+  </div>
+  <div class="col-md-6">
+    <label for="last_name" class="form-label">Last Name</label>
+    <input
+      id="last_name"
+      name="last_name"
+      type="text"
+      class="form-control"
+      required
+    />
+  </div>
+  <div class="col-md-6">
+    <label for="email" class="form-label">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      class="form-control"
+      placeholder="you@example.com"
+      required
+    />
+  </div>
+  <div class="col-md-6">
+    <label for="phone_number" class="form-label">Phone Number</label>
+    <input
+      id="phone_number"
+      name="phone_number"
+      type="tel"
+      class="form-control"
+      placeholder="Optional"
+    />
+  </div>
+  <div class="col-md-6">
+    <label for="password" class="form-label">Password</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      class="form-control"
+      required
+    />
+  </div>
+  <div class="col-md-6">
+    <label for="confirm_password" class="form-label">Confirm Password</label>
+    <input
+      id="confirm_password"
+      name="confirm_password"
+      type="password"
+      class="form-control"
+      required
+    />
+  </div>
+  <div class="col-md-12">
+    <label for="security_question" class="form-label">Security Question</label>
+    <select
+      id="security_question"
+      name="security_question"
+      class="form-select"
+      required
+    >
+      <option value="" disabled selected>Select a question</option>
+      <option>Mother's maiden name</option>
+      <option>First pet's name</option>
+      <option>City you were born in</option>
+      <option>Favorite childhood teacher</option>
+      <option>Make of your first car</option>
+    </select>
+  </div>
+  <div class="col-md-12">
+    <label for="security_answer" class="form-label">Security Answer</label>
+    <input
+      id="security_answer"
+      name="security_answer"
+      type="text"
+      class="form-control"
+      required
+    />
+  </div>
+  <div class="col-12 d-grid">
+    <button type="submit" class="btn btn-auth">Create account</button>
+  </div>
+</form>
+
+<div class="text-center mt-3 small">
+  <span class="text-muted">Already have an account?</span>
+  <a href="{{ url_for('login') }}" class="link-auth">Login</a>
+</div>
+<div class="text-center mt-3 small">
+  <a href="{{ url_for('dashboard') }}" class="link-auth">Go to dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+flask
+flask-sqlalchemy
+ultralytics
+opencv-python
+numpy
+torch
+torchvision
+pillow
+werkzeug

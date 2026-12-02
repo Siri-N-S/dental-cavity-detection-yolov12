@@ -1,0 +1,44 @@
+{% extends 'auth_layout.html' %} {% block title %}Login | Dental AI{% endblock
+%} {% block form_title %}Welcome back{% endblock %} {% block form_subtitle
+%}Sign in to access the dental AI dashboard{% endblock %} {% block form_content
+%}
+<form
+  method="POST"
+  action="{{ url_for('login') }}"
+  class="d-flex flex-column gap-3"
+>
+  <div>
+    <label for="email" class="form-label">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      class="form-control"
+      placeholder="you@example.com"
+      required
+    />
+  </div>
+  <div>
+    <label for="password" class="form-label">Password</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      class="form-control"
+      placeholder="••••••••"
+      required
+    />
+  </div>
+  <button type="submit" class="btn btn-auth w-100">Login</button>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mt-3 small">
+  <a href="{{ url_for('signup') }}" class="link-auth">Create account</a>
+  <a href="{{ url_for('forgot_password') }}" class="link-auth"
+    >Forgot password?</a
+  >
+</div>
+<div class="text-center mt-4 small">
+  <a href="{{ url_for('dashboard') }}" class="link-auth">Go to dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Deep Learning Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body class="dashboard-body">
+    <!-- Mobile Topbar -->
+    <header class="topbar d-lg-none">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          class="btn icon-btn"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileNav"
+          aria-controls="mobileNav"
+          aria-label="Open navigation"
+        >
+          ☰
+        </button>
+        <div>
+          <div class="brand-title mb-0">Dental AI</div>
+          <small class="brand-subtitle">Cavity Detection</small>
+        </div>
+      </div>
+      <div class="live-indicator"><span class="pulse"></span> Live</div>
+    </header>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div
+      class="offcanvas offcanvas-start"
+      tabindex="-1"
+      id="mobileNav"
+      aria-labelledby="mobileNavLabel"
+    >
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="mobileNavLabel">Dental AI</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="offcanvas"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="sidebar-nav">
+          <a class="nav-link active" href="#" data-bs-dismiss="offcanvas"
+            >Dashboard</a
+          >
+          <a
+            class="nav-link"
+            href="{{ url_for('history') }}"
+            data-bs-dismiss="offcanvas"
+            >Patient History</a
+          >
+          <a
+            class="nav-link"
+            href="{{ url_for('profile') }}"
+            data-bs-dismiss="offcanvas"
+            >Profile</a
+          >
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      <aside class="sidebar d-none d-lg-flex">
+        <div class="brand">
+          <div class="logo-circle">
+            <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+              <path
+                d="M20 8c-6 0-10 6-9 12l5 26c1 6 8 9 11 3l3-8c1-2 4-2 5 0l3 8c3 6 10 3 11-3l5-26c1-6-3-12-9-12-7 0-9 8-9 8s-2-8-9-8z"
+                fill="#0e7490"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Dental AI</div>
+            <div class="brand-subtitle">Cavity Detection</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <a class="nav-link active" href="#">Dashboard</a>
+          <a class="nav-link" href="{{ url_for('history') }}"
+            >Patient History</a
+          >
+          <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+      </aside>
+
+      <main class="content-area">
+        <div
+          class="page-header d-flex justify-content-between align-items-center"
+        >
+          <div>
+            <p class="eyebrow">Live Model • YOLOv12</p>
+            <h1 class="page-title">Dental Cavity Detection</h1>
+            <p class="page-subtitle">
+              Upload intraoral images, adjust threshold, and view AI-assisted
+              predictions.
+            </p>
+          </div>
+          <div class="live-indicator"><span class="pulse"></span> Live</div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-lg-6 d-flex flex-column gap-3">
+            <div class="card upload-card flex-grow-1">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h6 class="card-title">Upload Image</h6>
+                <span class="hint-text">JPEG/PNG</span>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-12 col-md-6">
+                  <label for="patient_select" class="form-label mb-1"
+                    >Patient</label
+                  >
+                  <select id="patient_select" class="form-select">
+                    <option value="">Use my profile</option>
+                    {% if patients %} {% for patient in patients %}
+                    <option
+                      value="{{ patient.first_name }} {{ patient.last_name }}"
+                    >
+                      {{ patient.first_name }} {{ patient.last_name }}
+                    </option>
+                    {% endfor %} {% endif %}
+                  </select>
+                </div>
+              </div>
+              <div
+                class="upload-dropzone"
+                onclick="document.getElementById('image').click();"
+                ondragover="event.preventDefault();"
+                ondrop="event.preventDefault(); document.getElementById('image').files = event.dataTransfer.files; previewImage({target: document.getElementById('image')});"
+              >
+                <div class="upload-icon" aria-hidden="true">⇪</div>
+                <p class="mb-1">
+                  Drag & Drop or <span class="link-auth">browse</span>
+                </p>
+                <p class="text-muted small mb-0">Max 10MB</p>
+                <input
+                  id="image"
+                  type="file"
+                  name="image"
+                  class="form-control d-none"
+                  accept="image/*"
+                  onchange="previewImage(event)"
+                  required
+                />
+              </div>
+              <div class="mt-3">
+                <label for="confidence" class="form-label"
+                  >Confidence Threshold:
+                  <span id="conf-value">0.25</span></label
+                >
+                <input
+                  type="range"
+                  id="confidence"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.25"
+                  class="form-range slider-teal"
+                  oninput="document.getElementById('conf-value').textContent=this.value"
+                />
+              </div>
+            </div>
+
+            <div class="card status-card">
+              <div
+                class="d-flex justify-content-between align-items-center flex-wrap gap-2"
+              >
+                <div>
+                  <h6 class="card-title mb-1">Model Status</h6>
+                  <p class="mb-0 text-muted">Ultralytics YOLOv12 • GPU Ready</p>
+                </div>
+                <div class="status-pill">
+                  <span class="pulse"></span>
+                  <span class="status-label">Live</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card metrics-card">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="metric">
+                    <p class="metric-label">Prediction Result</p>
+                    <div class="metric-value" id="prediction-result">-</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="metric">
+                    <p class="metric-label">Inference Time</p>
+                    <div class="metric-value">
+                      <span id="inference-time">-- ms</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end mt-2">
+                <button
+                  type="button"
+                  class="btn btn-custom"
+                  onclick="sendPrediction()"
+                >
+                  Run Prediction
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div class="card image-card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h6 class="card-title mb-0">Image Preview</h6>
+                <button
+                  type="button"
+                  class="btn btn-link text-danger"
+                  id="remove-image-btn"
+                  onclick="removeImage()"
+                >
+                  Clear
+                </button>
+              </div>
+              <div class="image-stage">
+                <span id="image-placeholder" class="placeholder-text"
+                  >Upload image here</span
+                >
+                <div
+                  id="image-box"
+                  class="w-100 h-100 position-relative"
+                  style="display: none"
+                >
+                  <img
+                    id="preview-img"
+                    src="#"
+                    alt="Uploaded Image"
+                    class="preview-img"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card p-4" style="height: 480px">
+              <div
+                class="d-flex justify-content-between align-items-center mb-3"
+              >
+                <div>
+                  <h5 class="mb-1">Prediction Probabilities</h5>
+                  <p class="text-muted mb-0">Confidence per detected object</p>
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-6">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="legend-box legend-cavity"></span>
+                    <span>Cavity (Red)</span>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="legend-box legend-normal"></span>
+                    <span>Normal (Green)</span>
+                  </div>
+                </div>
+              </div>
+
+              <canvas id="probabilityChart" height="350"></canvas>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+  </body>
+</html>
